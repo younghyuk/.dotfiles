@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maybox 입고 바코드 보정"
+  short_description: "주문·입고 요청·실물을 대조하고 예약과 출고까지 검증합니다"
+  default_prompt: "$maybox-inbound-barcode로 이 입고의 주문·요청·실물 바코드를 비교하고 보정 범위를 확인해줘."
