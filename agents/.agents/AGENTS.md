@@ -70,6 +70,7 @@
 - 테스트/타입체크는 코드 변경 후 실행
 
 # PR 생성
+- GitHub 이미지 첨부는 `authentication-routing` 스킬을 따른다. `gh pr create --help` 또는 `gh pr edit --help`에서 `--attach` 지원을 확인하고, 기존 권한으로 가능하면 CLI를 우선한다. 이전 작업 폴더의 브라우저 전용 안내보다 이 기준을 우선한다.
 - PR 생성 시 기본 assignee는 본인으로 지정: `gh pr create --assignee @me ...`
 - 제목: 변경의 핵심을 한 줄로 (70자 이내)
 - 본문은 what보다 why 중심으로 작성

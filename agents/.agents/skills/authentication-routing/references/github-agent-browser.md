@@ -1,4 +1,29 @@
-# GitHub와 전용 agent-browser 프로필
+# GitHub 첨부와 전용 브라우저 인증
+
+## PR·이슈·댓글에 파일을 첨부할 때
+
+사용자가 승인한 저장소·대상·파일 범위에서 현재 경로의 공식 GitHub CLI를 우선한다. 전용 브라우저가 로그아웃돼 있어도 CLI 인증은 별개다. 이전 작업 폴더의 실행 파일이나 특정 버전에 의존하지 않는다.
+
+1. `command -v gh`와 `gh --version`을 확인한다. 실제 명령의 도움말(예: `gh pr edit --help`)에서 `--attach` 지원을 확인한다. `gh api repos/OWNER/REPO --jq .permissions.push`로 기존 계정의 대상 저장소 권한을 확인한다. 첨부에는 push 권한이 필요하다.
+2. 기존 PR은 쓰기 직전에 `gh pr view NUMBER -R OWNER/REPO --json body,headRefOid,updatedAt`로 본문과 HEAD를 다시 읽고 기존 수정·릴리즈 노트를 보존한다. 기존 첨부와 겹치지 않게 한 담당자만 갱신한다. HEAD나 화면에 영향을 주는 기준판이 바뀌면 증거를 재확인한다.
+3. 개인정보·비밀이 없는 검수된 파일만 사용한다. 아래 예시는 현재 폴더에 최신 본문을 병합한 `body.md`와 PNG 두 장이 있는 경우다. 본문에는 일반 이미지 문법으로 위치를 지정하고, 같은 경로를 파일마다 한 번씩 인자로 준다.
+
+   ```markdown
+   | 변경 전 | 변경 후 |
+   | --- | --- |
+   | ![재고 변경 전](./before.png) | ![재고 변경 후](./after.png) |
+   ```
+
+   ```sh
+   gh pr edit "$number" --repo "$repo" --body-file ./body.md \
+     --attach ./before.png --attach ./after.png
+   ```
+
+   새 PR은 `gh pr create`, 이슈는 `gh issue create` 또는 `gh issue edit`, 댓글은 해당 `comment` 명령에도 같은 방식을 쓴다. [GitHub 공식 첨부 안내](https://docs.github.com/en/github-cli/github-cli/attaching-files-with-github-cli)에 따라 본문에 참조한 이미지는 해당 자리에서 GitHub URL로 바뀐다. 참조하지 않은 첨부는 끝에 추가된다.
+4. **종료 코드와 관계없이** 원격 본문을 다시 읽는다. 오류·시간 초과에도 일부가 이미 게시될 수 있다. 성공한 URL과 다른 사람의 수정을 보존하고 누락·실패한 파일만 다시 첨부한다. 생성 결과가 불명확하면 기존 PR·이슈·댓글부터 찾는다. 같은 실패가 반복되면 원인을 남기고 중복 실행을 멈춘다.
+5. GitHub에서 렌더링된 본문(또는 GraphQL `bodyHTML`)의 전후 위치·라벨·개수와 원본 접근을 확인한다. 비공개 첨부는 GitHub 커넥터의 `download_user_content`에 원본 첨부 URL과 해당 PR·댓글의 `source_url`을 전달해 확인할 수 있다. 서명 URL·인증 정보는 기록하지 않는다. 로컬 경로·미치환 표시·중복 첨부가 남으면 보완한다.
+
+CLI 기능이 없으면 먼저 PATH와 사용 가능한 승인 버전을 확인한다. CLI로 처리할 수 없고 웹 첨부가 허용된 경우에만 아래 전용 프로필로 필요한 부분을 처리한다. 권한 거절을 다른 계정이나 토큰으로 우회하지 않는다. 실제 인증이 필요하면 필요한 사용자 동작과 영향을 받는 작업만 보고한다.
 
 ## 기본 구성
 
@@ -25,7 +50,7 @@ agent-browser --session github-independent \
 
 다음 작업에는 전용 프로필을 사용한다.
 
-- PR 본문에 before/after 이미지를 실제로 업로드해야 할 때
+- CLI 첨부를 지원하지 않아 GitHub 웹 UI에서 파일을 올려야 할 때
 - GitHub에서 보이는 화면을 확인하거나 스크린샷을 남겨야 할 때
 - 웹 UI의 렌더링·권한·상호작용을 검증해야 할 때
 

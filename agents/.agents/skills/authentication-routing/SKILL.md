@@ -1,6 +1,6 @@
 ---
 name: authentication-routing
-description: Use when an agent must choose or troubleshoot authentication across GitHub, SSH, browser automation, secret managers, or external connectors, especially when a session, reauthentication, or credential boundary is involved.
+description: Use when attaching screenshots or other media to GitHub PRs, issues or comments, or choosing or troubleshooting authentication for GitHub, SSH, browser automation, secret managers or external connectors.
 ---
 
 # Authentication routing
@@ -13,7 +13,8 @@ description: Use when an agent must choose or troubleshoot authentication across
 | --- | --- | --- |
 | 공개 데이터·로컬 파일 읽기 | 인증 없는 경로 | 불필요한 로그인을 추가하지 않는다 |
 | GitHub·Linear의 구조화된 이슈/PR/상태 조회 | 공식 커넥터 또는 이미 인증된 `gh` | 화면이 필요한 이유가 없으면 브라우저를 쓰지 않는다 |
-| GitHub PR 작성, 본문 이미지 업로드, 화면 검증 | 전용 `agent-browser` 프로필 | 자세한 절차는 `references/github-agent-browser.md`를 따른다 |
+| GitHub PR·이슈·댓글에 이미지 첨부 | 인증된 `gh`의 해당 명령이 `--attach`를 지원하면 우선 사용 | [첨부·검증·일부 실패 복구](references/github-agent-browser.md)를 따른다 |
+| GitHub 웹 UI 조작이 꼭 필요한 작업 | 전용 `agent-browser` 프로필 | [브라우저 인증 경계](references/github-agent-browser.md)를 따른다 |
 | 사용자가 이미 열어 둔 Chrome 세션 | 사용자가 명시적으로 요청한 경우에만 `chrome:control-chrome` | 쿠키·스토리지·프로필을 추출하지 않는다 |
 | SSH 키·agent·호스트 설정 | `managing-ssh-keys` | 개인 키를 읽거나 임시 파일로 복사하지 않는다 |
 | 개인 비밀 주입 | 1Password와 `op run --` | 원문을 인자·로그·클립보드에 넣지 않는다 |
