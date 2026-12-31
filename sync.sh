@@ -128,6 +128,33 @@ sync_codex_plugins() {
     return
   fi
 
+  local template="$DOTFILES_DIR/codex/.codex/config.template.toml"
+
+  local marketplace_sources
+  marketplace_sources="$(python3 - "$template" <<'PY'
+import sys
+import tomllib
+
+with open(sys.argv[1], "rb") as handle:
+    config = tomllib.load(handle)
+
+for marketplace in config.get("marketplaces", {}).values():
+    if marketplace.get("source_type") == "git":
+        print(marketplace["source"])
+PY
+)"
+
+  # `codex plugin list` and `add` fail while a configured marketplace has not been fetched.
+  local marketplace_source
+  while IFS= read -r marketplace_source; do
+    [[ -n "$marketplace_source" ]] || continue
+    if codex plugin marketplace add "$marketplace_source" --json >/dev/null; then
+      pass "Codex marketplace available: $marketplace_source"
+    else
+      warn "Codex marketplace add failed: $marketplace_source"
+    fi
+  done <<<"$marketplace_sources"
+
   local installed_json
   if ! installed_json="$(codex plugin list --json 2>/dev/null)"; then
     warn 'Codex plugin registry unavailable; sign in/update Codex and rerun sync.sh'
@@ -135,16 +162,18 @@ sync_codex_plugins() {
   fi
 
   local plugin_specs
-  plugin_specs="$(python3 - "$DOTFILES_DIR/codex/.codex/config.template.toml" <<'PY'
+  plugin_specs="$(python3 - "$template" <<'PY'
 import sys
 import tomllib
 
 with open(sys.argv[1], "rb") as handle:
     config = tomllib.load(handle)
 
+installable_marketplaces = {"openai-curated", *config.get("marketplaces", {})}
+
 for plugin_id, plugin in config.get("plugins", {}).items():
     if (
-        plugin_id.endswith("@openai-curated")
+        plugin_id.rpartition("@")[2] in installable_marketplaces
         and not plugin_id.startswith("app-")
         and plugin.get("enabled") is True
     ):

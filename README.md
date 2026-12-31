@@ -17,7 +17,7 @@ cd ~/.dotfiles
 - `Brewfile` 기준 Homebrew formula/cask/tap 동기화
 - Codex portable config를 라이브 파일에 병합하고 머신 상태 보존
 - Codex 사용자 역할을 `~/.codex/agents`의 일반 파일로 동기화
-- Codex 공식 plugin 설치 상태 동기화
+- Codex 공식 plugin과 템플릿에 적은 Git marketplace plugin 설치 상태 동기화
 - 명시적인 `$HOME` target으로 `codex`, `zsh`, `agents`, `claude`, `gcloud` Stow 패키지 동기화
 - `~/.codex/AGENTS.md`와 `~/.claude/CLAUDE.md`를 공통 `~/.agents/AGENTS.md`에 연결
 - `~/.agents/skills`를 정본으로 Claude user skill 심링크 동기화
@@ -60,6 +60,9 @@ brew bundle dump --file=Brewfile --force --no-vscode --no-go --no-npm --no-descr
 
 - `sync.sh`는 다음 CLI-addressable 공식 plugin을 idempotent하게 설치한다:
   `slack`, `github`, `linear`, `notion`, `posthog` (`openai-curated`).
+- 템플릿의 `[marketplaces.*]`에 적은 Git marketplace도 등록하고 그 plugin을 설치한다.
+  지금은 `mattpocock-skills@mattpocock` 하나다. 템플릿에 없는 Git marketplace와 plugin 설정은
+  다음 `./sync.sh`에서 라이브 파일에서 사라지므로, 계속 쓸 plugin은 템플릿에 먼저 적는다.
 - Context7/Klaviyo connector app과 connector OAuth는 Codex 계정/앱에서 확인한다.
   인증 토큰이나 plugin cache는 Git으로 복사하지 않는다. 설치 후 Codex 새 세션을 시작한다.
 
@@ -118,6 +121,17 @@ stow --dir="$PWD" --target="$HOME" --restow --no-folding codex claude gcloud zsh
 사용자 스킬의 정본은 `~/.agents/skills`다. `sync.sh`는 각 스킬을 `~/.claude/skills`에 상대경로
 심링크로 노출한다. 이미 존재하는 Claude 전용 파일이나 다른 대상을 가리키는 심링크는 덮어쓰지 않고, 이전
 동기화가 만든 끊어진 심링크만 정리한다.
+
+Matt Pocock 스킬(`wayfinder`, `grilling` 등)은 `~/.agents/skills`에 두지 않고 plugin으로만 쓴다.
+사본을 같이 두면 같은 스킬이 두 벌로 보인다.
+
+| 환경 | 설치 경로 | 새 PC에서 할 일 |
+| --- | --- | --- |
+| Claude (로컬·클라우드) | claude.ai 계정에 추가한 `mattpocock/skills` marketplace의 plugin | 같은 계정으로 로그인 |
+| Codex | `config.template.toml`의 `mattpocock-skills@mattpocock` | 없음 (`./sync.sh`) |
+
+`npx skills add mattpocock/skills`와 `claude plugin install mattpocock-skills@…`는 실행하지 않는다.
+앞의 것은 사본을 다시 만들고, 뒤의 것은 계정 plugin보다 먼저 로드된다.
 
 Skills CLI가 기록한 source와 folder hash는 `agents/.agents/.skill-lock.json`으로 함께 동기화한다.
 upstream 업데이트를 확인·적용한 뒤 Claude 링크를 다시 정렬하려면 다음을 실행한다.
